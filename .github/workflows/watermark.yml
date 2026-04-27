@@ -1,0 +1,37 @@
+name: Automated Image Watermarking
+
+on:
+  push:
+    paths:
+      - '**.png'
+      - '**.jpg'
+      - '**.jpeg'
+      - '**.webp'
+  workflow_dispatch:
+
+jobs:
+  watermark-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow
+
+      - name: Process & Watermark Images
+        run: |
+          python3 scripts/watermark.py . bottom-left
+
+      - name: Commit & Push Watermarked Images
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "style(sec): auto-watermark repository images [skip ci]"
+          file_pattern: "*.png *.jpg *.jpeg *.webp"
