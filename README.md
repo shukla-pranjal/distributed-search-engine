@@ -102,9 +102,15 @@ sequenceDiagram
 ## 🌟 Key Technical Features
 
 ### ⚡ 1. Java 21 Virtual Threads & Hybrid Rendering Engine
+- **Virtual-Thread Kafka Consumers**: Kafka listener consumer loops run on Java virtual threads, with listener concurrency bounded by `KAFKA_LISTENER_CONCURRENCY` (default `3`) and Kafka partition assignment.
 - **Fast-Path Static Parser (Jsoup)**: Executes high-throughput parsing for static HTML pages with minimal memory footprint.
 - **Headless Browser Engine (Playwright)**: Renders dynamic JavaScript frameworks (React, Vue, Angular, Next.js) using headless Chromium instances.
-- **Resource Optimization**: Intercepts browser network requests to block heavy assets (images, fonts, stylesheets, media) reducing latency by over 60%.
+- **Resource Optimization**: Intercepts browser network requests to block images, fonts, stylesheets, and media. Measure crawl throughput and latency on your target workload before quoting a performance improvement.
+
+### 📈 Prometheus Metrics & Grafana Dashboard
+- Both services expose health and Prometheus metrics at `/actuator/prometheus`.
+- Docker Compose starts Prometheus on `http://localhost:9090` and Grafana on `http://localhost:3000` (default login `admin` / `admin`; set `GRAFANA_PASSWORD` before deployment).
+- The provisioned **Crawler and Search Overview** dashboard reports search request rate and p95 HTTP duration alongside JVM heap and crawler CPU metrics. Search latency depends on the workload and environment; no fixed latency target is claimed here.
 
 ### 🎯 2. Atomic Deduplication with Redisson Bloom Filters
 ![Redis Bloom Filter Strategy](image2_redis.png)
@@ -207,11 +213,19 @@ curl -X GET "http://localhost:8081/search?q=react"
 ## 🛠️ Quick Start & Deployment
 
 ### Option A: Launch Full Container Stack (Docker Compose)
-Build and start all services (MySQL 8.0, Redis 7, Kafka KRaft, `search-service`, `crawler-service`):
+Build and start all services (MySQL 8.0, Redis 7, Kafka KRaft, `search-service`, `crawler-service`, Prometheus, and Grafana):
 
 ```bash
 docker compose up -d --build
 ```
+
+To run three crawler worker containers (matching the three partitions on each URL topic):
+
+```bash
+docker compose up -d --build --scale crawler-service=3
+```
+
+Each worker uses the same Kafka consumer group; Kafka assigns partitions among the active consumers. A throughput comparison still requires a controlled before/after benchmark on the same machine and workload.
 
 Verify service status:
 ```bash

@@ -73,9 +73,8 @@ services:
     build:
       context: .
       dockerfile: crawler-service/Dockerfile
-    container_name: crawler-service
-    ports:
-      - "8082:8082"
+    expose:
+      - "8082"
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -92,3 +91,30 @@ services:
         condition: service_started
       kafka:
         condition: service_started
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - search-service
+      - crawler-service
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  grafana-data:

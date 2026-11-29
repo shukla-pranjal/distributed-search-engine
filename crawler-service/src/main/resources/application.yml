@@ -2,6 +2,16 @@ server:
   port: ${PORT:8082}
 
 spring:
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:crawler-group}
+      auto-offset-reset: earliest
   application:
     name: crawler-service
   datasource:
@@ -20,8 +30,19 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
-  kafka:
-    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
-    consumer:
-      group-id: ${KAFKA_CONSUMER_GROUP:crawler-group}
-      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true

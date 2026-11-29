@@ -1,0 +1,43 @@
+{
+  "uid": "crawler-overview",
+  "title": "Crawler and Search Overview",
+  "tags": ["crawler", "search"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP requests per second",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum by (application, uri) (rate(http_server_requests_seconds_count{uri=\"/search\"}[1m]))", "legendFormat": "{{application}} {{uri}}", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "HTTP request duration p95 (seconds)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, application, uri) (rate(http_server_requests_seconds_bucket{uri=\"/search\"}[5m])))", "legendFormat": "{{application}} {{uri}} p95", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "JVM heap used (bytes)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [{ "expr": "sum by (application) (jvm_memory_used_bytes{area=\"heap\"})", "legendFormat": "{{application}}", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Crawler process CPU usage",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [{ "expr": "process_cpu_usage{application=\"crawler-service\"}", "legendFormat": "crawler-service", "refId": "A" }]
+    }
+  ]
+}
